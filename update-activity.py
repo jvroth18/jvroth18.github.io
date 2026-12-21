@@ -51,7 +51,7 @@ def via_public_page():
         # the public grid pads to full weeks/year — keep only Jan 1..today
         if cid in dates and str(start) <= dates[cid] <= str(today):
             days.append((dates[cid], 0 if n == "No" else int(n.replace(",", ""))))
-    if len(days) < 30:
+    if len(days) < min(30, (today - start).days + 1):
         raise RuntimeError(f"parsed only {len(days)} days from the public page — markup changed?")
     return days
 

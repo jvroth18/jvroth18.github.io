@@ -52,8 +52,9 @@ const BANNER_ROTATION = [
     ? [{ text: POSTS[0].banner || `NEW DISPATCH — ${POSTS[0].title.toUpperCase()}`, open: "writing" }]
     : []),
   { text: "NOW SHIPPING — RELAY", open: "project-0" },
-  { text: "NEW ON THE BLOCK — AX", open: "project-4" },
+  { text: "MORSE — ON-DEVICE VOICE", open: "project-4" },
   { text: "HOT OFF THE PRESS — AGENT-FOOTPRINT", open: "project-5" },
+  { text: "ENG — CODEX IN MY POCKET", open: "project-2" },
   { text: "READ THE DISPATCHES", open: "writing" },
   { text: "WRITE ME — JORDAN@GETTALKY.AI", open: "contact" },
 ];
@@ -94,7 +95,8 @@ function clipHtml(kind) {
       <h2 class="clip-title" id="clip-title">${p.title}</h2>
       <p class="clip-role">${p.role}</p>
       <p class="clip-desc">${p.description}</p>
-      <a class="btn-solid" href="${p.link.getAttribute("href")}"${ext(p.link.getAttribute("href"))}>${p.link.textContent}</a>`;
+      <a class="btn-solid" href="${p.link.getAttribute("href")}"${ext(p.link.getAttribute("href"))}>${p.link.textContent}</a>
+      ${p.slug === "morse" ? '<a class="try-test mono" href="#test">Try the reminder test ↓</a>' : ""}`;
   }
   if (kind === "writing") {
     const items = POSTS.length
@@ -178,23 +180,15 @@ function clipHtml(kind) {
   return "";
 }
 
-const directory = document.getElementById("work");
-directory.addEventListener("toggle", () => {
-  if (directory.hidePopover && directory.matches(":popover-open")) {
-    closeClip(false);
-    directory.scrollTop = 0;
-    window.track?.("projects");
-  }
-});
 let previousFocus;
 function openClip(kind, source = "index") {
-  if (directory.hidePopover && directory.matches(":popover-open")) directory.hidePopover();
+  if (scrollY) window.scrollTo({top:0, behavior:"instant"});
   if (clipLayer.hidden) previousFocus = document.activeElement;
   clipBody.innerHTML = clipHtml(kind);
   clipLayer.hidden = false;
   clipLayer.firstElementChild.scrollTop = 0;
   document.getElementById("clip-close").focus({preventScroll:true});
-  const project = PROJECTS[Number(kind.split("-")[1])];
+  const project = kind.startsWith("project-") ? PROJECTS[Number(kind.slice(8))] : null;
   window.track?.(source + "-" + (project?.slug || kind));
   const stopIdx = CAR_STOPS.findIndex((s) => s.open === kind);
   if (stopIdx >= 0) { car.touched = true; if (stopIdx !== car.idx) driveTo(stopIdx, false); }
@@ -224,6 +218,9 @@ document.querySelectorAll(".spot").forEach((g) => {
 /* ---------------- Command palette (the index) ---------------- */
 
 const COMMANDS = [
+  { id: "projects", glyph: "↓", label: "All projects", desc: "browse the full directory", kw: "portfolio work", run: () => location.hash = "work" },
+  { id: "desk", glyph: "↓", label: "From my desk", desc: "a note from Jordan", kw: "about me now", run: () => location.hash = "desk" },
+  { id: "test", glyph: "↓", label: "Test a reminder", desc: "where a passing test can go wrong", kw: "morse reminder testing", run: () => location.hash = "test" },
   { id: "demo", glyph: "▶", label: "Try Relay", desc: "review a sample insurance submission", kw: "agent demo", run: () => location.assign("relay.html") },
   ...PROJECTS.map((p, i) => ({ id: p.slug, glyph: "§", label: p.title, desc: p.role, kw: "project work " + p.role, run: () => openClip("project-" + i) })),
   { id: "drive", glyph: "»", label: "Drive the Street", desc: "the car chases your cursor — tap it to cruise", kw: "car navigate street", run: () => driveCar(1) },
@@ -270,6 +267,7 @@ function palRender() {
 
 let paletteTrigger;
 function palShow(seed = "") {
+  closeClip();
   paletteTrigger = document.activeElement;
   palOpen = true; palLayer.hidden = false;
   palInput.value = seed; palIndex = 0;
@@ -291,7 +289,6 @@ palList.addEventListener("mousemove", (e) => {
 /* ---------------- Global keys ---------------- */
 
 document.addEventListener("keydown", (e) => {
-  if (directory.hidePopover && directory.matches(":popover-open")) return;
   if (palOpen) {
     if (e.key === "Escape") { e.preventDefault(); palHide(); }
     else if (e.key === "Tab") { e.preventDefault(); palInput.focus(); }
@@ -309,6 +306,7 @@ document.addEventListener("keydown", (e) => {
     }
   }
   if (e.key === "Escape") { closeClip(); return; }
+  if (scrollY >= innerHeight * .5 || e.target.closest(".inside")) return;
   if (e.key === "Enter" && document.activeElement === document.body) {
     e.preventDefault(); openClip(CAR_STOPS[car.idx].open, "car");
     return;
@@ -412,12 +410,13 @@ function beginFlight(mode) {
 }
 
 function startFlyby() {
-  if (flight.active || prefersReduced() || document.hidden) return;
+  if (flight.active || prefersReduced() || document.hidden || scrollY > 0) return;
   if (flybyLane().top < document.querySelector(".masthead").getBoundingClientRect().bottom + 12) return;
   beginFlight("auto");
 }
 
 function takeControls() {
+  window.scrollTo({top:0, behavior:"instant"});
   const f = flight;
   if (f.active && f.mode === "manual") { toast("already airborne — esc to land.", "flight deck", "flight"); return; }
   if (f.active) f.mode = "manual";
@@ -630,7 +629,7 @@ function stepFlight() {
 /* clicking the banner opens what it advertises */
 document.addEventListener("click", (e) => {
   const f = flight;
-  if (e.target.closest("a, button, .spot, .clipping, .palette-layer, #work")) return;
+  if (!e.target.closest(".cover") || e.target.closest("a, button, .spot")) return;
   if (!f.active || !f.bannerBox || !f.bannerOpen) return;
   const b = f.bannerBox;
   if (e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h) {
@@ -1296,7 +1295,7 @@ let wxFrame = 0;
 function wxLoop() {
   wxFrame++;
   const fast = isRainy(WX.code) || isSnowy(WX.code);
-  if (!document.hidden && (fast || wxFrame % 2 === 0)) drawWx();
+  if (!document.hidden && scrollY < innerHeight && (fast || wxFrame % 2 === 0)) drawWx();
   requestAnimationFrame(wxLoop);
 }
 
@@ -1493,6 +1492,7 @@ function crashCar() {
 }
 
 function driveCar(step) {
+  window.scrollTo({top:0, behavior:"instant"});
   if (car.wrecked) return;
   car.touched = true;
   const next = Math.max(0, Math.min(CAR_STOPS.length - 1, car.idx + step));
@@ -1763,7 +1763,7 @@ function scheduleBird(b) {
   clearTimeout(b.timer);
   const night = root.dataset.edition === "night";
   b.timer = setTimeout(() => {
-    if (!document.hidden && !prefersReduced() && !b.flying) flyBird(b, freePerch(b.x));
+    if (!document.hidden && scrollY < innerHeight && !prefersReduced() && !b.flying) flyBird(b, freePerch(b.x));
     scheduleBird(b);
   }, night ? randIn(30000, 75000) : randIn(9000, 26000));
 }
@@ -1795,3 +1795,61 @@ function tickClock() {
 }
 tickClock();
 setInterval(tickClock, 15000);
+
+// Keep scene controls from interfering with the paper as it scrolls over the city.
+window.addEventListener("scroll", () => {
+  if (scrollY <= 0) return;
+  if (!clipLayer.hidden) closeClip(false);
+  if (flight.active) stopFlight(true);
+}, {passive:true});
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented) return;
+  closeClip(false);
+  window.track?.("jump-" + link.hash.slice(1));
+});
+
+// A fixed example, so the test reads the same in every time zone.
+const dayChoices = document.querySelectorAll('input[name="day"]');
+function checkReminder() {
+  const day = Number(document.querySelector('input[name="day"]:checked').value);
+  const label = ["Mon", "Tue", "Wed"][day - 8];
+  const matches = day === 9;
+  document.getElementById("proposal").textContent = label + ", Jun " + day + " · 9 AM";
+  const verdict = document.getElementById("verdict");
+  verdict.textContent = matches ? "✓ Pass" : "✕ Fail";
+  verdict.classList.toggle("miss", !matches);
+  document.getElementById("reason").textContent = matches
+    ? "Tuesday at 9 AM matches the request. Next I’d check that the reminder actually appeared on the phone."
+    : (day < 9 ? "Monday is today." : "Wednesday is one day late.") + " The reminder belongs on Tuesday at 9 AM.";
+}
+dayChoices.forEach((choice) => choice.addEventListener("change", () => {
+  checkReminder();
+  window.track?.("reminder-" + choice.value);
+}));
+window.addEventListener("pageshow", checkReminder);
+
+// The daily build already carries public counts. No API calls on a visitor’s device.
+const pulse = document.querySelector(".pulse");
+const recent = ACTIVITY.counts.slice(-28);
+if (recent.length) {
+  const peak = Math.max(1, ...recent);
+  const total = recent.reduce((sum, n) => sum + n, 0);
+  const through = new Date(ACTIVITY.updated + "T12:00:00").toLocaleDateString("en-US", {
+    month:"short", day:"numeric",
+  });
+  for (const n of recent) {
+    const bar = document.createElement("i");
+    bar.style.height = (100 * n / peak) + "%";
+    pulse.querySelector(".bars").append(bar);
+  }
+  document.getElementById("pulse-total").textContent =
+    total.toLocaleString("en-US") + " in " + recent.length + (recent.length === 1 ? " day" : " days") + " · to " + through;
+  pulse.hidden = false;
+}
+
+// The paper moves over the city. Reveal the city again when tabbing back to it.
+document.querySelector(".cover").addEventListener("focusin", (e) => {
+  if (scrollY && e.target.matches(":focus-visible")) window.scrollTo({top:0, behavior:"instant"});
+});
