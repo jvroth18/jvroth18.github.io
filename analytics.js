@@ -37,7 +37,7 @@ document.addEventListener("click", (e) => {
   if (!link || e.defaultPrevented || link.dataset.open) return;
   const destinations = {
     "github.com": "github", "www.linkedin.com": "linkedin", "x.com": "x",
-    "gettalky.ai": "talky", "www.gettalky.ai": "talky"
+    "openams.com": "scout"
   };
   const destination = link.protocol === "mailto:" ? "email" : destinations[link.hostname];
   if (destination) window.track("out-" + destination);

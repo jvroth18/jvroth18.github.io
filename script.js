@@ -12,11 +12,10 @@ const preferences = {
   setItem(key, value) { try { localStorage.setItem(key, value); } catch { /* storage disabled */ } },
 };
 const SOCIALS = {
-  email:    "mailto:jordan@gettalky.ai",
   github:   "https://github.com/jvroth18",
   linkedin: "https://www.linkedin.com/in/jordan-rothstein-862296161/",
   x:        "https://x.com/jordanroth_",
-  talky:    "https://www.gettalky.ai",
+  relay:    "relay.html",
 };
 
 // The project directory is also the source for the rooftop clippings.
@@ -24,7 +23,7 @@ const PROJECTS = Array.from(document.querySelectorAll("#work article"), (entry) 
   ...entry.dataset, title: entry.querySelector("h3").textContent,
   role: entry.querySelector(".clip-role").textContent,
   description: entry.querySelector("p:last-of-type").textContent,
-  link: entry.querySelector("a"),
+  link: entry.querySelector(".primary-link") || entry.querySelector("a"),
 }));
 
 /* Long-form dispatches. `url` is the canonical LinkedIn post, or a
@@ -45,18 +44,18 @@ const ACTIVITY = {"login":"jvroth18","start":"2026-01-01","updated":"2026-12-20"
 
 /* the biplane's rotation of headlines; billboard clicks jump the queue */
 const BANNER_ROTATION = [
-  { text: "HEY, I'M JORDAN", open: "contact" },
+  { text: "TRY RELAY — OPEN THE INBOX", open: "inbox" },
   { text: `PRESSES RUNNING — ${ACTIVITY.counts.reduce((s, n) => s + n, 0).toLocaleString()} CONTRIBUTIONS YTD`, open: "activity" },
   // the newest dispatch always headlines: its `banner` field, or its title
   ...(POSTS.length
     ? [{ text: POSTS[0].banner || `NEW DISPATCH — ${POSTS[0].title.toUpperCase()}`, open: "writing" }]
     : []),
-  { text: "NOW SHIPPING — RELAY", open: "project-0" },
-  { text: "MORSE — ON-DEVICE VOICE", open: "project-4" },
-  { text: "HOT OFF THE PRESS — AGENT-FOOTPRINT", open: "project-5" },
-  { text: "ENG — CODEX IN MY POCKET", open: "project-2" },
+  { text: "RELAY — THREE FILES NEED YOUR REVIEW", open: "project-relay" },
+  { text: "MORSE — ON-DEVICE VOICE", open: "project-morse" },
+  { text: "HOT OFF THE PRESS — AGENT-FOOTPRINT", open: "project-footprint" },
+  { text: "ENG — CODEX IN MY POCKET", open: "project-eng" },
   { text: "READ THE DISPATCHES", open: "writing" },
-  { text: "WRITE ME — JORDAN@GETTALKY.AI", open: "contact" },
+  { text: "FIND ME ON LINKEDIN", open: "contact" },
 ];
 
 /* ---------------- Toasts ---------------- */
@@ -88,7 +87,7 @@ function chip(label, url) { return url ? `<a href="${url}"${ext(url)}>${label}</
 
 function clipHtml(kind) {
   if (kind.startsWith("project-")) {
-    const i = +kind.split("-")[1];
+    const i = PROJECTS.findIndex((p) => p.slug === kind.slice(8));
     const p = PROJECTS[i];
     return `
       <p class="clip-eyebrow">Selected projects · № ${i + 1} of ${PROJECTS.length}</p>
@@ -163,11 +162,10 @@ function clipHtml(kind) {
   }
   if (kind === "contact") {
     const rows = [
-      ["email", "jordan@gettalky.ai", SOCIALS.email],
       ["github", "jvroth18", SOCIALS.github],
       ["linkedin", "/in/jordan-rothstein", SOCIALS.linkedin],
       ["x", "@jordanroth_", SOCIALS.x],
-      ["work", "gettalky.ai", SOCIALS.talky],
+      ["demo", "Try Relay", SOCIALS.relay],
     ];
     return `
       <p class="clip-eyebrow">the post · correspondence</p>
@@ -182,13 +180,18 @@ function clipHtml(kind) {
 
 let previousFocus;
 function openClip(kind, source = "index") {
+  if (kind === "inbox") {
+    window.track?.(source + "-inbox");
+    location.assign(SOCIALS.relay);
+    return;
+  }
   if (scrollY) window.scrollTo({top:0, behavior:"instant"});
   if (clipLayer.hidden) previousFocus = document.activeElement;
   clipBody.innerHTML = clipHtml(kind);
   clipLayer.hidden = false;
   clipLayer.firstElementChild.scrollTop = 0;
   document.getElementById("clip-close").focus({preventScroll:true});
-  const project = kind.startsWith("project-") ? PROJECTS[Number(kind.slice(8))] : null;
+  const project = PROJECTS.find((p) => kind === "project-" + p.slug);
   window.track?.(source + "-" + (project?.slug || kind));
   const stopIdx = CAR_STOPS.findIndex((s) => s.open === kind);
   if (stopIdx >= 0) { car.touched = true; if (stopIdx !== car.idx) driveTo(stopIdx, false); }
@@ -221,11 +224,11 @@ const COMMANDS = [
   { id: "projects", glyph: "↓", label: "All projects", desc: "browse the full directory", kw: "portfolio work", run: () => location.hash = "work" },
   { id: "desk", glyph: "↓", label: "From my desk", desc: "a note from Jordan", kw: "about me now", run: () => location.hash = "desk" },
   { id: "test", glyph: "↓", label: "Test a reminder", desc: "where a passing test can go wrong", kw: "morse reminder testing", run: () => location.hash = "test" },
-  { id: "demo", glyph: "▶", label: "Try Relay", desc: "review a sample insurance submission", kw: "agent demo", run: () => location.assign("relay.html") },
-  ...PROJECTS.map((p, i) => ({ id: p.slug, glyph: "§", label: p.title, desc: p.role, kw: "project work " + p.role, run: () => openClip("project-" + i) })),
+  { id: "demo", glyph: "▶", label: "Try Relay", desc: "work through three insurance files", kw: "agent demo", run: () => location.assign("relay.html") },
+  ...PROJECTS.map((p) => ({ id: p.slug, glyph: "§", label: p.title, desc: p.role, kw: "project work " + p.role, run: () => openClip("project-" + p.slug) })),
   { id: "drive", glyph: "»", label: "Drive the Street", desc: "the car chases your cursor — tap it to cruise", kw: "car navigate street", run: () => driveCar(1) },
   { id: "writing", glyph: "✎", label: "Dispatches", desc: "essays from the water tower", kw: "blog essays writing", run: () => openClip("writing") },
-  { id: "contact", glyph: "@", label: "The Post", desc: "write to the editor", kw: "email correspondence", run: () => openClip("contact") },
+  { id: "contact", glyph: "@", label: "The Post", desc: "write to the editor", kw: "linkedin correspondence", run: () => openClip("contact") },
   { id: "activity", glyph: "▦", label: "The Composing Room", desc: "GitHub contributions this year", kw: "commits contributions development github activity", run: () => openClip("activity") },
   { id: "fly", glyph: "✈", label: "Fly the Biplane", desc: "arrows steer · ↑↓ throttle · esc lands", kw: "plane game", run: () => takeControls() },
   { id: "weather", glyph: "☁", label: "Sky Report", desc: "live from astoria, n.y.", kw: "moon sun forecast", run: () => weatherReport() },
@@ -1325,14 +1328,14 @@ window.addEventListener("orientationchange", () => setTimeout(followCar, 400));
    ============================================================ */
 
 const CAR_STOPS = [
-  { open: "project-0", x: 125 },
-  { open: "project-1", x: 360 },
+  { open: "inbox", x: 125 },
+  { open: "project-relay", x: 360 },
   { open: "writing",   x: 635 },
-  { open: "project-2", x: 892 },
-  { open: "project-3", x: 1115 },
+  { open: "project-eng", x: 892 },
+  { open: "project-league", x: 1115 },
   { open: "contact",   x: 1330 },
-  { open: "project-4", x: 1547 },
-  { open: "project-5", x: 1785 },
+  { open: "project-morse", x: 1547 },
+  { open: "project-footprint", x: 1785 },
 ];
 const VB_W = 1660;     // the skyline viewBox (camera frame) width
 const SCENE_W = 2960;  // the street runs east over the river, across the bridge
@@ -1372,7 +1375,7 @@ const car = {
   el: document.getElementById("car"),
   rig: document.getElementById("car-rig"),
   spokes: document.querySelectorAll("#car .spokes"),
-  idx: 2, x: CAR_STOPS[2].x,
+  idx: 1, x: CAR_STOPS[1].x,
   dir: 1, vDir: 1, wheel: 0, lean: 0,
   raf: 0, driving: false, touched: false,
   tapDir: 1, endToastAt: 0, userScrollAt: 0,
@@ -1776,10 +1779,10 @@ setInterval(() => {
 
 /* first visit only: one roll down the block and back, so the hint
    line's "drive the street" is a demonstration, not a claim */
-if (!prefersReduced() && !preferences.getItem("carSeen")) {
+if (!prefersReduced() && innerWidth >= 760 && !preferences.getItem("carSeen")) {
   preferences.setItem("carSeen", "1");
   setTimeout(() => { if (!car.touched && !car.driving) driveTo(car.idx + 1, false); }, 1800);
-  setTimeout(() => { if (!car.touched) driveTo(2, false); }, 3200);
+  setTimeout(() => { if (!car.touched) driveTo(1, false); }, 3200);
 }
 
 const hintLine = document.getElementById("hint-line");

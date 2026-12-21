@@ -663,3 +663,25 @@ html[data-edition="night"] .desk .lead { background:var(--paper); color:var(--in
 .try-test { display:inline-block; font-size:12px; margin:10px 14px; text-underline-offset:4px; }
 .clipping,.palette-list { overscroll-behavior:contain; }
 body:has(.palette-layer:not([hidden])) { overflow:hidden; }
+
+/* The lead story spans both columns of the project directory. */
+#relay { grid-column:1/-1; display:grid; grid-template-columns:1.2fr 1fr; align-items:center; gap:7%; border-top:3px double; }
+#relay::before { display:none; }
+#relay { counter-increment:item; }
+#relay h3 { font-size:44px; }
+#relay .current { font:inherit; display:inline; }
+#relay nav a { display:flex; align-items:center; gap:16px; padding:17px 4px; margin:0; border-bottom:1px solid var(--rule); font:500 20px/1.2 var(--serif); text-decoration:none; }
+#relay nav span { color:var(--rust); font:12px var(--mono); }
+#relay nav span:last-child { margin-left:auto; font-size:18px; transition:transform .2s; }
+#relay nav a:hover span:last-child { transform:translateX(4px); }
+#relay nav a:first-child { border-top:1px solid var(--rule); }
+#relay .primary-link { background:#152139; color:#fffaf0; padding:11px 15px; text-decoration:none; box-shadow:3px 3px #dc783e; }
+#relay .primary-link:hover { text-decoration:underline; }
+.spot[data-open="project-relay"] .board { fill:#ffca8e; }
+.spot[data-open="project-relay"] .board-label { fill:#17243a; }
+.spot[data-open="project-relay"]:hover .board { fill:#fff2d9; }
+@media(max-width:760px) {
+  #relay { grid-template-columns:1fr; gap:24px; }
+  .desk { gap:0; }
+  .desk a { padding-inline:1.3vw; }
+}

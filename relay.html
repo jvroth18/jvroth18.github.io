@@ -2,99 +2,109 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Relay — A renewal on your desk | Jordan Rothstein</title>
-  <meta name="description" content="Step inside an insurance agent’s workflow. Compare a client email with last year’s file and decide how Relay should prepare the renewal.">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Relay — Agency inbox | Jordan Rothstein</title>
+  <meta name="description" content="Try Relay on three fictional insurance files. Compare client emails with policy records, prepare drafts or ask for clarification.">
   <link rel="canonical" href="https://jvroth18.github.io/relay.html">
-  <meta property="og:title" content="Relay — A renewal on your desk">
-  <meta property="og:description" content="A hands-on, fictional insurance workflow by Jordan Rothstein.">
+  <meta property="og:title" content="Relay — Three files on your desk">
+  <meta property="og:description" content="Try Jordan Rothstein’s interactive insurance review demo.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jvroth18.github.io/relay.html">
-  <meta property="og:image" content="https://jvroth18.github.io/og.png">
+  <meta property="og:image" content="https://jvroth18.github.io/relay-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="relay.css">
 </head>
 <body>
-  <header><a href="index.html">← The Evening Post</a><span>Jordan Rothstein</span></header>
-  <main>
-    <div class="intro">
-      <div>
-        <p class="kicker">Relay &nbsp; / &nbsp; Interactive demo</p>
-        <h1>A renewal lands on your desk.</h1>
-        <p>I build agents that move information between documents and insurance portals. Try the part I care most about. What happens when the paperwork disagrees?</p>
-      </div>
-      <svg viewBox="0 0 240 150" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-        <g transform="rotate(-10 120 80)">
-          <path fill="#d5c6af" d="M18 124V31h63l12 12h106v81Z"/>
-          <path fill="#fffdf5" d="M46 24h124l23 23v78H46Z"/>
-          <path d="M169 24v24h24M60 43h66M60 54h80M60 65h104"/>
-          <path fill="#e89158" d="M18 124 34 73h190l-17 51Z"/>
-          <path d="M50 87h58M47 96h39"/>
-        </g>
-        <circle cx="184" cy="89" r="28" fill="#f9f4e9"/><path d="m205 110 25 26" stroke-width="10" stroke-linecap="round"/>
-        <path d="M184 74v19m0 6v5" stroke="#ae451d" stroke-width="5"/>
-      </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 36 36"><path d="M1 10 17 1h17l-16 9ZM1 22l16-9h17l-16 9ZM1 34l16-9h17l-16 9Z" fill="currentColor"/></symbol>
+    <symbol id="art-print" viewBox="0 0 120 80">
+      <path d="M23 69V23H99V69M34 23V10H84V23" fill="#fff9ed"/>
+      <path d="M19 36l6-13h72l6 13v6H19Z" fill="var(--tint)"/>
+      <path d="M33 42V69M47 42V69M62 42V69M90 42V69M33 36l3-13m10 13 1-13m13 13V23m14 13-1-13m15 13-3-13M40 16h38M8 69h104"/>
+      <path d="M39 54h3M68 50h16v10H68Z" fill="var(--tint)"/>
+      <path d="M10 69V53m97 16V56" /><circle cx="10" cy="49" r="6" fill="#b5cabc"/><circle cx="107" cy="54" r="5" fill="#b5cabc"/>
+    </symbol>
+    <symbol id="art-fleet" viewBox="0 0 120 80">
+      <path d="M15 61V21h57v40Z" fill="var(--tint)"/><path d="M72 61V32h18l15 17v12Z" fill="#fff9ed"/>
+      <path d="M79 39h10l8 10H79ZM13 61h95M6 69h108" fill="#c6deed"/>
+      <circle cx="32" cy="61" r="8" fill="#fff9ed"/><circle cx="88" cy="61" r="8" fill="#fff9ed"/>
+      <path d="M32 60v2m56-2v2M27 40h32M50 32l9 8-9 8M5 29h18M1 35h13"/>
+    </symbol>
+    <symbol id="art-bakery" viewBox="0 0 120 80">
+      <path d="M13 62q-8-24 13-25 9-24 31-10 17-10 28 7 27 0 21 28Z" fill="var(--tint)"/>
+      <path d="M27 37q17-2 15 25m15-35q14 5 11 35m17-28q9 7 7 28M8 62h105l-7 7H14ZM43 17q-6-6 0-11m20 10q-5-6 0-11M81 22q-4-6 1-11"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <div class="wrap topbar">
+      <div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>Relay <span>Interactive demo</span></div>
+      <a href="index.html">← <span>Back to </span>Jordan Rothstein</a>
     </div>
-    <section class="case" aria-label="Sample case">
-      <div class="rail"><span>File 0042 &nbsp; / &nbsp; East River Print Co.</span><span>Fictional data</span></div>
-      <div class="sources">
-        <section>
-          <h2>01 &nbsp; Client email</h2>
-          <p>“Same coverage as last year, please. We moved the presses to <mark>48 Wharf Lane</mark> last month. Mail still goes to 12.”</p>
-        </section>
-        <section>
-          <h2>02 &nbsp; Prior policy</h2>
-          <dl>
-            <div><dt>Business</dt><dd>Print shop</dd></div>
-            <div><dt>Premises</dt><dd><mark>12 Wharf Lane</mark></dd></div>
-            <div><dt>Mailing</dt><dd>12 Wharf Lane</dd></div>
-          </dl>
-        </section>
-      </div>
-      <div class="review">
-        <div class="signal"><span>Relay</span><span id="status">Awaiting review</span></div>
-        <div aria-live="polite" aria-atomic="true" id="result">
-          <h3>The presses moved. Did the mail?</h3>
-          <p>I found two addresses. I can update the premises to 48 Wharf Lane and keep the mailing address at 12. How should I prepare the draft?</p>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div><h1>Agency inbox</h1><p>Compare each client’s request with the file. You decide what Relay drafts.</p></div>
+      <button id="restart" disabled>↺ &nbsp; Start over</button>
+    </div>
+
+    <div class="workspace">
+      <aside aria-label="Files">
+        <div class="meter"><label for="progress">Review queue</label><span id="count" role="status"></span></div>
+        <progress id="progress" max="3" value="0"></progress>
+        <nav id="queue" aria-label="Choose a file"></nav>
+        <button id="summary" hidden>View handoff →</button>
+        <p class="tip">Use <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to switch files.</p>
+      </aside>
+
+      <section id="file" aria-labelledby="client">
+        <div class="file-heading">
+          <div>
+            <div class="eyebrow"><span id="number"></span><span id="status"></span></div>
+            <h2 tabindex="-1" id="client"></h2>
+            <p id="type"></p>
+          </div>
+          <svg class="illustration" aria-hidden="true"><use id="picture"/></svg>
         </div>
-        <div class="actions">
-          <button id="accept">Use both addresses →</button>
-          <button id="hold">Ask for confirmation</button>
-          <button id="reset" hidden>↺ Try the other path</button>
+        <div class="sources">
+          <section>
+            <h3><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3" width="18" height="14" rx="2"/><path d="m2 5 8 6 8-6"/></svg>Client email</h3>
+            <blockquote id="email"></blockquote>
+          </section>
+          <section>
+            <h3><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1h8l4 4v14H4ZM12 1v5h4M7 10h6m-6 4h6"/></svg><span id="record"></span></h3>
+            <dl id="fields"></dl>
+          </section>
         </div>
-        <noscript>This local demo needs JavaScript for the two choices.</noscript>
-      </div>
-    </section>
-    <footer><span>Simulation only. Nothing is sent or saved to a policy.</span><a href="mailto:jordan@gettalky.ai?subject=Relay">Talk to me about Relay ↗</a></footer>
+        <section class="review" aria-label="Review decision">
+          <div class="signal"><svg aria-hidden="true"><use href="#mark"/></svg><span id="signal"></span></div>
+          <div aria-live="polite" aria-atomic="true"><h3 id="question"></h3><p id="explanation"></p></div>
+          <label id="editor" hidden>Review or edit this sample question
+            <textarea id="message" maxlength="600" rows="3" autocomplete="off" spellcheck="false"></textarea>
+          </label>
+          <div class="actions">
+            <button id="accept" class="primary"></button>
+            <button id="hold">Draft a question</button>
+            <button id="next" class="primary" hidden></button>
+            <button id="undo" hidden>Change decision</button>
+          </div>
+        </section>
+      </section>
+      <section id="handoff" hidden aria-labelledby="done">
+        <p class="eyebrow">Relay / Handoff</p>
+        <h2 id="done" tabindex="-1">Your review is complete.</h2>
+        <p id="totals"></p>
+        <div id="outcomes"></div>
+        <button id="again">↺ &nbsp; Run another review</button>
+      </section>
+    </div>
+    <noscript>JavaScript is needed to compare the sample files and prepare a draft.</noscript>
+    <footer><span>Fictional files. Decisions stay in this tab. Nothing is sent.</span><a href="https://www.linkedin.com/in/jordan-rothstein-862296161/">Talk to Jordan about Relay ↗</a></footer>
   </main>
   <script src="analytics.js"></script>
-  <script>
-    const accept = document.getElementById("accept");
-    const hold = document.getElementById("hold");
-    const reset = document.getElementById("reset");
-    const result = document.getElementById("result");
-    const statusLine = document.getElementById("status");
-    const initial = result.innerHTML;
-    function decide(approved) {
-      statusLine.textContent = approved ? "Draft prepared" : "On hold";
-      result.innerHTML = approved
-        ? "<h3>Two addresses, one change.</h3><p>Draft renewal · Premises updated to <strong>48 Wharf Lane</strong> from the email. Mailing stays at <strong>12 Wharf Lane</strong>. The draft still needs a final review before submission.</p>"
-        : "<h3>A question for the client.</h3><p>Unsent draft · “Can you confirm that 48 Wharf Lane is the only location we should list for the presses, and that mail should still go to 12 Wharf Lane?” The policy file stays untouched.</p>";
-      accept.hidden = hold.hidden = true;
-      reset.hidden = false;
-      reset.focus({preventScroll:true});
-      window.track?.(approved ? "relay-draft" : "relay-hold");
-    }
-    accept.onclick = () => decide(true);
-    hold.onclick = () => decide(false);
-    reset.onclick = () => {
-      statusLine.textContent = "Awaiting review";
-      result.innerHTML = initial;
-      accept.hidden = hold.hidden = false;
-      reset.hidden = true;
-      accept.focus({preventScroll:true});
-    };
-  </script>
+  <script src="relay.js"></script>
 </body>
 </html>
