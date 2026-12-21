@@ -11,7 +11,7 @@
   --paper: #f7f3ec;
   --ink: #16130f;
   --ink-soft: #4c4740;
-  --ink-faint: #8b847a;
+  --ink-faint: #6d665d;
   --line: rgba(20, 18, 16, 0.2);
   --line-strong: rgba(20, 18, 16, 0.85);
   --accent: #c05621;
@@ -27,7 +27,6 @@
   --grass: #2b4423;            /* the foreground park strip */
   --lamp: rgba(255, 196, 110, 0);   /* billboard lamps: off by day */
   --window-glow: rgba(255, 205, 130, 0);
-  --mast-ink: #16130f;         /* nameplate ink over the sky */
 }
 
 /* night: JS sets data-edition on <html> from the real sun times */
@@ -74,44 +73,6 @@ kbd {
 #sky     { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; } /* the plane flies in front of the city */
 
 /* ============ Masthead in the sky ============ */
-.masthead {
-  position: fixed; top: clamp(1.6rem, 6vh, 4.2rem); left: 0; right: 0;
-  z-index: 2; text-align: center; pointer-events: none;
-  padding: 0 1.5rem;
-}
-.masthead a, .masthead kbd { pointer-events: auto; }
-.masthead-name {
-  font-size: clamp(2.6rem, 8vw, 6.8rem);
-  font-weight: 500; text-transform: uppercase;
-  letter-spacing: .01em; line-height: 1.02;
-  color: var(--mast-ink);
-  text-wrap: balance;
-}
-/* the classic double rule under the nameplate */
-.mast-rule {
-  width: min(860px, 84vw);
-  margin: .7rem auto .6rem;
-  height: 5px;
-  border-top: 3px solid var(--line-strong);
-  border-bottom: 1px solid var(--line-strong);
-}
-.dateline {
-  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
-  color: var(--ink-soft);
-}
-#edition { color: var(--accent); font-weight: 600; white-space: nowrap; }
-.standfirst {
-  margin: 1.3rem auto 0; max-width: 42ch;
-  font-size: clamp(1rem, 1.6vw, 1.18rem);
-  line-height: 1.55;
-  font-style: italic; color: var(--ink-soft);
-}
-.standfirst a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.skyline-hint {
-  margin-top: 1.2rem;
-  font-size: .66rem; letter-spacing: .12em; color: var(--ink-faint);
-}
-
 /* ============ The skyline ============ */
 .skyline {
   position: fixed; left: 0; right: 0; bottom: 0;
@@ -121,7 +82,7 @@ kbd {
 }
 /* the art keeps its full aspect; on narrow screens it stays big and
    crops equally at the sides instead of losing its rooftops */
-.skyline svg { width: max(100%, 1268px); flex: none; height: auto; display: block; }
+.skyline svg { width: min(max(100%, 1268px), 200vh); flex: none; height: auto; display: block; }
 
 /* three depths of distance for atmospheric perspective */
 .far rect { fill: var(--sky-ink); opacity: .1; }
@@ -411,35 +372,15 @@ html[data-edition="night"] .car.driving, html[data-edition="evening"] .car.drivi
   padding: .45rem 1rem; box-shadow: 3px 3px 0 rgba(20, 18, 16, 0.12);
 }
 
-/* the colophon lives on the street */
-.colophon {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 4;
-  text-align: center; padding: .35rem .5rem .45rem;
-  font-size: .62rem; letter-spacing: .08em; color: var(--paper);
-  opacity: .85; pointer-events: none;
-  /* street-ink halo keeps the line legible when the car parks under it */
-  text-shadow: 0 0 2px rgba(22, 19, 15, .9), 0 0 4px rgba(22, 19, 15, .9);
-}
-@media (max-width: 760px) {
-  /* the mobile street band is too thin for the line — extend it */
-  .colophon { background: var(--sky-ink); padding-bottom: .55rem; }
-}
 
 /* ============ Load-in ============ */
 .reveal { opacity: 0; transform: translateY(16px); animation: rise .7s var(--ease) forwards; }
 .masthead-name.reveal { animation-delay: .05s; }
-.dateline.reveal { animation-delay: .2s; }
 .standfirst.reveal { animation-delay: .3s; }
-.skyline-hint.reveal { animation-delay: .45s; }
 @keyframes rise { to { opacity: 1; transform: none; } }
 
 /* ============ Responsive ============ */
 @media (max-width: 760px) {
-  .masthead { top: 1rem; }
-  .dateline { font-size: .56rem; letter-spacing: .1em; }
-  .standfirst { max-width: 34ch; font-size: 1rem; }
-  .mast-rule { margin: .5rem auto .5rem; }
-  .skyline { max-height: 42vh; }
   .clipping { max-height: 70vh; }
   .clip-body { padding: 1.2rem 1.2rem 1.4rem; }
   .log-item { grid-template-columns: 1fr; gap: .3rem; }
@@ -465,15 +406,13 @@ html[data-edition="night"] .car.driving, html[data-edition="evening"] .car.drivi
 }
 
 /* ============================================================
-   LEGIBILITY OVER THE SKY (winner of the three-way evaluation)
+   LEGIBILITY OVER THE SKY
    Sky-duty ink + atmospheric paper halo, retuned per edition.
    ============================================================ */
 
 :root {
   --sky-text: var(--ink);
   --sky-text-soft: var(--ink-soft);
-  --sky-text-faint: #4c4740;   /* matches the dateline — the lighter value hovered near 3:1 on a midday sky */
-  --sky-accent: var(--accent);
   --halo-core: rgba(247, 243, 236, .9);
   --halo-mid:  rgba(247, 243, 236, .5);
   --halo-wide: rgba(247, 243, 236, .25);
@@ -484,7 +423,6 @@ html[data-edition="night"] .car.driving, html[data-edition="evening"] .car.drivi
 html[data-edition="morning"],
 html[data-edition="evening"] {
   --sky-text-soft: #2b2620;
-  --sky-text-faint: #3f3930;
   --halo-core: rgba(249, 242, 232, .95);
   --halo-mid:  rgba(249, 242, 232, .6);
   --halo-wide: rgba(249, 242, 232, .32);
@@ -495,8 +433,6 @@ html[data-edition="evening"] {
 html[data-edition="night"] {
   --sky-text: #efe9df;
   --sky-text-soft: #e4ddcf;
-  --sky-text-faint: #c7bfae;
-  --sky-accent: #e08744;
   --halo-core: rgba(12, 15, 32, .85);
   --halo-mid:  rgba(12, 15, 32, .55);
   --halo-wide: rgba(12, 15, 32, .3);
@@ -515,7 +451,7 @@ html[data-edition="night"] {
 }
 
 /* atmospheric halo: stacked tight shadows, never one big blur */
-.dateline, .standfirst, .skyline-hint {
+.dateline, .standfirst, .byline, .desk {
   text-shadow:
     0 0 1px var(--halo-core),
     0 0 2px var(--halo-core),
@@ -525,33 +461,6 @@ html[data-edition="night"] {
 .masthead-name {
   text-shadow: 0 0 1px var(--halo-core), 0 0 2px var(--halo-core), 0 0 6px var(--halo-mid);
 }
-html[data-edition="night"] .masthead-name { color: var(--sky-text); }
-
-/* edition-aware ink, eased so edition flips fade instead of snapping */
-.masthead-name, .dateline, .standfirst, .skyline-hint {
-  transition: color 1.2s var(--ease), text-shadow 1.2s var(--ease);
-}
-.dateline { color: var(--sky-text-soft); }
-.standfirst {
-  color: var(--sky-text-soft);
-  font-style: normal;
-  font-weight: 500;
-  font-size: clamp(1.05rem, 1.7vw, 1.24rem);
-}
-.standfirst a { color: var(--sky-accent); }
-.skyline-hint { color: var(--sky-text-faint); font-size: .7rem; font-weight: 500; pointer-events: auto; cursor: pointer; }
-.skyline-hint:hover { color: var(--sky-accent); }
-.hint-mobile { display: none; }
-@media (pointer: coarse) {
-  .hint-desktop { display: none; }
-  .hint-mobile { display: inline; }
-}
-html[data-edition="night"] .skyline-hint kbd {
-  background: transparent;
-  color: var(--sky-text-soft);
-  border-color: rgba(239, 233, 223, .5);
-}
-
 /* billboard sub-labels: bigger and bolder; tracking pays for the size */
 .board-sub {
   font-size: 11px;
@@ -588,4 +497,79 @@ html[data-edition="night"] .skyline-hint kbd {
   margin-top: .5rem;
   font-family: var(--mono); font-size: .6rem; letter-spacing: .06em;
   color: var(--ink-faint);
+}
+
+/* Front page typography and navigation */
+.masthead { position:fixed; left:0; right:0; z-index:2; text-align:center; pointer-events:none; top: clamp(18px, 4.8vh, 70px); padding: 0 12px; color: var(--sky-text); }
+.dateline, .mast-rule { width: min(90vw, 94vh, 950px); margin-inline: auto; }
+.dateline { text-transform:uppercase; color:var(--sky-text-soft); display:flex; justify-content: space-between; font-size: clamp(10px,.8vw,12px); letter-spacing:.1em; }
+#edition { color: var(--sky-text); }
+.masthead-name { font-weight:500; text-transform:uppercase; font-size: min(9vw, 9.4vh, 102px); letter-spacing:-.035em; margin: .18em auto 0; line-height:1; }
+.mast-rule { height:5px; border-top:3px solid; border-bottom:1px solid; margin-block: 0; }
+.standfirst { margin: clamp(12px,2.2vh,24px) auto 0; font-size: clamp(20px, 2.65vh, 31px); max-width: min(95vw, 44em); line-height:1.25; color:var(--sky-text); text-wrap:balance; }
+.byline, .desk { pointer-events:auto; font-size:12px; }
+.byline { margin-top:6px; text-transform:uppercase; letter-spacing:.115em; color: var(--sky-text-soft); }
+.byline a { text-underline-offset:3px; }
+.desk { display:flex; align-items:center; justify-content:center; margin: clamp(12px,2.2vh,24px) auto 0; gap: 5px; width:fit-content; }
+.desk a, .desk button, .colophon button {
+  appearance:none; font:inherit; color:inherit; background:none; border:0; cursor:pointer; text-decoration:none;
+}
+.desk a, .desk button { padding:9px 13px; font-weight:600; }
+.desk .lead { color:var(--paper); background:var(--ink); box-shadow:3px 3px #d6682d; }
+html[data-edition="night"] .desk .lead { background:var(--paper); color:var(--ink); }
+.desk a:hover, .desk button:hover, .colophon button:hover { text-decoration:underline; text-underline-offset:4px; }
+.desk .lead:hover { text-decoration:none; transform:translate(-1px,-1px); box-shadow:4px 4px #d6682d; }
+.desk kbd { background:transparent; border-color:currentColor; font-weight:400; }
+.colophon { position:fixed; bottom:0; left:0; right:0; z-index:4; color:var(--paper); pointer-events:none; justify-content:space-between; display:flex; align-items:center; padding:0 2vw; font-size:11px; letter-spacing:.04em; background:#131517; opacity:1; }
+.colophon button { pointer-events:auto; padding:7px 0; }
+#work { background:var(--paper); color: var(--ink); width:min(760px,94vw); max-height:85dvh; margin:auto; padding: clamp(18px,4vw,40px); border:2px solid; overscroll-behavior:contain; }
+#work::backdrop { background:rgba(7,13,29,.65); }
+#work .clip-close { margin:0; top:0; }
+#work article { border-top:1px solid var(--line); margin-top:22px; padding-top:20px; }
+#work h3 { font-size:25px; line-height:1.2; font-weight:500; }
+#work .clip-role { margin-bottom:6px; font-size:16px; }
+#work a { font:600 12px var(--mono); color:#983d12; text-underline-offset:4px; }
+.work-foot { display:flex; gap:18px; border-top:3px double var(--ink); margin-top:24px; padding-top:16px; }
+.clip-desc { font-size:18px; }
+.clip-close { z-index:1; }
+.btn-solid { background:#9f4218; cursor:pointer; }
+@media(max-width:760px) {
+  .masthead { top:4vh; }
+  .skyline svg { width:min(1268px, 151vh); }
+  .dateline { font-size:10px; letter-spacing:.035em; }
+  #folio-date { display:none; }
+  .masthead-name { font-size:9.4vw; margin-top:18px; margin-bottom:4px; }
+  .standfirst { max-width:30ch; font-size:clamp(20px,5.5vw,26px); }
+  .byline { font-size:10px; }
+  .desk { gap:0; font-size:clamp(10px,2.9vw,12px); }
+  .desk a, .desk button { padding:12px 1.45vw; }
+  .desk .lead { margin-right:4px; }
+  .desk kbd, .audio-tag, .street-note { display:none; }
+  .colophon { font-size:10px; letter-spacing:0; padding-inline:8px; white-space:nowrap; }
+  .colophon button { padding-block:9px; }
+}
+@media(max-height:655px) {
+  .masthead { top:10px; }
+  .masthead-name { font-size:min(9vw,9vh); margin-top:8px; }
+  .standfirst { margin-top:10px; font-size:18px; }
+  .byline { display:none; }
+  .desk { margin-top:6px; }
+  .skyline { max-height:46vh; }
+  .skyline svg { width:min(max(100%, 1268px),165vh); }
+}
+@media(max-height:495px) {
+  .dateline, .standfirst, .mast-rule { display:none; }
+  .skyline { max-height:54vh; bottom:24px; }
+  .skyline svg { width:194vh; }
+  .masthead-name { margin:0; }
+  .desk a, .desk button { padding-block:6px; }
+  .clipping { max-height:90dvh; }
+}
+@media(max-width:365px) {
+  .colophon { font-size:9px; }
+  .colophon > span:first-child { overflow:hidden; text-overflow:ellipsis; }
+  .colophon button { flex:none; }
+}
+@media(min-aspect-ratio:2/1) {
+  .skyline { background:linear-gradient(transparent 0 82%,var(--sky-ink) 82%); }
 }

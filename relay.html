@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relay — A renewal on your desk | Jordan Rothstein</title>
+  <meta name="description" content="Step inside an insurance agent’s workflow. Compare a client email with last year’s file and decide how Relay should prepare the renewal.">
+  <link rel="canonical" href="https://jvroth18.github.io/relay.html">
+  <meta property="og:title" content="Relay — A renewal on your desk">
+  <meta property="og:description" content="A hands-on, fictional insurance workflow by Jordan Rothstein.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jvroth18.github.io/relay.html">
+  <meta property="og:image" content="https://jvroth18.github.io/og.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="relay.css">
+</head>
+<body>
+  <header><a href="index.html">← The Evening Post</a><span>Jordan Rothstein</span></header>
+  <main>
+    <div class="intro">
+      <div>
+        <p class="kicker">Relay &nbsp; / &nbsp; Interactive demo</p>
+        <h1>A renewal lands on your desk.</h1>
+        <p>I build agents that move information between documents and insurance portals. Try the part I care most about. What happens when the paperwork disagrees?</p>
+      </div>
+      <svg viewBox="0 0 240 150" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <g transform="rotate(-10 120 80)">
+          <path fill="#d5c6af" d="M18 124V31h63l12 12h106v81Z"/>
+          <path fill="#fffdf5" d="M46 24h124l23 23v78H46Z"/>
+          <path d="M169 24v24h24M60 43h66M60 54h80M60 65h104"/>
+          <path fill="#e89158" d="M18 124 34 73h190l-17 51Z"/>
+          <path d="M50 87h58M47 96h39"/>
+        </g>
+        <circle cx="184" cy="89" r="28" fill="#f9f4e9"/><path d="m205 110 25 26" stroke-width="10" stroke-linecap="round"/>
+        <path d="M184 74v19m0 6v5" stroke="#ae451d" stroke-width="5"/>
+      </svg>
+    </div>
+    <section class="case" aria-label="Sample case">
+      <div class="rail"><span>File 0042 &nbsp; / &nbsp; East River Print Co.</span><span>Fictional data</span></div>
+      <div class="sources">
+        <section>
+          <h2>01 &nbsp; Client email</h2>
+          <p>“Same coverage as last year, please. We moved the presses to <mark>48 Wharf Lane</mark> last month. Mail still goes to 12.”</p>
+        </section>
+        <section>
+          <h2>02 &nbsp; Prior policy</h2>
+          <dl>
+            <div><dt>Business</dt><dd>Print shop</dd></div>
+            <div><dt>Premises</dt><dd><mark>12 Wharf Lane</mark></dd></div>
+            <div><dt>Mailing</dt><dd>12 Wharf Lane</dd></div>
+          </dl>
+        </section>
+      </div>
+      <div class="review">
+        <div class="signal"><span>Relay</span><span id="status">Awaiting review</span></div>
+        <div aria-live="polite" aria-atomic="true" id="result">
+          <h3>The presses moved. Did the mail?</h3>
+          <p>I found two addresses. I can update the premises to 48 Wharf Lane and keep the mailing address at 12. How should I prepare the draft?</p>
+        </div>
+        <div class="actions">
+          <button id="accept">Use both addresses →</button>
+          <button id="hold">Ask for confirmation</button>
+          <button id="reset" hidden>↺ Try the other path</button>
+        </div>
+        <noscript>This local demo needs JavaScript for the two choices.</noscript>
+      </div>
+    </section>
+    <footer><span>Simulation only. Nothing is sent or saved to a policy.</span><a href="mailto:jordan@gettalky.ai?subject=Relay">Talk to me about Relay ↗</a></footer>
+  </main>
+  <script src="analytics.js"></script>
+  <script>
+    const accept = document.getElementById("accept");
+    const hold = document.getElementById("hold");
+    const reset = document.getElementById("reset");
+    const result = document.getElementById("result");
+    const statusLine = document.getElementById("status");
+    const initial = result.innerHTML;
+    function decide(approved) {
+      statusLine.textContent = approved ? "Draft prepared" : "On hold";
+      result.innerHTML = approved
+        ? "<h3>Two addresses, one change.</h3><p>Draft renewal · Premises updated to <strong>48 Wharf Lane</strong> from the email. Mailing stays at <strong>12 Wharf Lane</strong>. The draft still needs a final review before submission.</p>"
+        : "<h3>A question for the client.</h3><p>Unsent draft · “Can you confirm that 48 Wharf Lane is the only location we should list for the presses, and that mail should still go to 12 Wharf Lane?” The policy file stays untouched.</p>";
+      accept.hidden = hold.hidden = true;
+      reset.hidden = false;
+      reset.focus({preventScroll:true});
+      window.track?.(approved ? "relay-draft" : "relay-hold");
+    }
+    accept.onclick = () => decide(true);
+    hold.onclick = () => decide(false);
+    reset.onclick = () => {
+      statusLine.textContent = "Awaiting review";
+      result.innerHTML = initial;
+      accept.hidden = hold.hidden = false;
+      reset.hidden = true;
+      accept.focus({preventScroll:true});
+    };
+  </script>
+</body>
+</html>

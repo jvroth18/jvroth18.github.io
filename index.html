@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jordan Rothstein</title>
-  <meta name="description" content="Jordan Rothstein — co-founder & agentic engineer, building AI that delivers. A living front page over Astoria: real weather, a biplane, and the work on the rooftops.">
+  <title>Jordan Rothstein — AI agents for insurance and voice | The Evening Post</title>
+  <link rel="canonical" href="https://jvroth18.github.io/">
+  <meta name="description" content="Jordan Rothstein — co-founder and CTO at Talky AI. Try a Relay insurance workflow, explore voice agents and developer tools, or read my essays.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=JetBrains+Mono:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
@@ -12,15 +13,20 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
 
-  <!-- share card — swap og:image/og:url for absolute URLs once the site has a domain -->
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Person","name":"Jordan Rothstein",
+     "url":"https://jvroth18.github.io/","jobTitle":"Co-founder and CTO",
+     "worksFor":{"@type":"Organization","name":"Talky AI","url":"https://gettalky.ai/"},
+     "sameAs":["https://github.com/jvroth18","https://www.linkedin.com/in/jordan-rothstein-862296161/","https://x.com/jordanroth_"]}
+  </script>
   <meta property="og:type" content="website">
   <meta property="og:title" content="Jordan Rothstein — The Evening Post">
-  <meta property="og:description" content="Co-founder & agentic engineer, building AI that delivers. A living front page over Astoria with real weather and a biplane.">
+  <meta property="og:description" content="Co-founder and CTO at Talky AI. Explore Relay for insurance, voice agents for clinics, and tools for developers.">
   <meta property="og:url" content="https://jvroth18.github.io/">
   <meta property="og:image" content="https://jvroth18.github.io/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Jordan Rothstein — The Evening Post">
-  <meta name="twitter:description" content="Co-founder & agentic engineer, building AI that delivers. A living front page over Astoria with real weather and a biplane.">
+  <meta name="twitter:description" content="Co-founder and CTO at Talky AI. Explore Relay for insurance, voice agents for clinics, and tools for developers.">
   <meta name="twitter:image" content="https://jvroth18.github.io/og.png">
 </head>
 <body>
@@ -32,15 +38,56 @@
 
   <!-- ===== masthead, printed on the sky ===== -->
   <header class="masthead">
+    <p class="dateline mono"><span>Astoria, N.Y.</span><span id="folio-date"></span><span id="edition">The Evening Post</span></p>
     <h1 class="masthead-name reveal">Jordan Rothstein</h1>
-    <div class="mast-rule reveal" aria-hidden="true"></div>
-    <p class="dateline mono reveal"><span id="folio-date">…</span> · <span id="mast-wx">…</span> · <span id="edition">the evening post</span></p>
-    <p class="standfirst reveal">Co-founder &amp; agentic engineer — building AI that delivers.</p>
-    <p class="skyline-hint mono reveal" id="hint-line" role="button" tabindex="0" aria-label="Open the index">
-      <span class="hint-desktop">click a rooftop · the car chases your cursor · or press <kbd>⌘K</kbd></span>
-      <span class="hint-mobile">tap a rooftop · tap the car to cruise · or tap here</span>
-    </p>
+    <div class="mast-rule"></div>
+    <p class="standfirst reveal">I build AI agents that answer clinic calls and navigate insurance portals.</p>
+    <p class="byline mono">Co-founder &amp; CTO · <a href="https://gettalky.ai/">Talky AI</a></p>
+    <nav class="desk mono" aria-label="Front page">
+      <a class="lead" href="relay.html">Relay demo <span aria-hidden="true">↗</span></a>
+      <button popovertarget="work">Projects</button>
+      <a href="dispatches/ai-layoff-trap.html">Essay <span class="audio-tag">+ audio</span></a>
+      <a href="mailto:jordan@gettalky.ai" data-open="contact">Contact</a>
+      <button id="hint-line" aria-label="Search the index" aria-keyshortcuts="Meta+k Control+k">Index <kbd>⌘K</kbd></button>
+    </nav>
   </header>
+
+  <main id="work" popover aria-labelledby="work-title">
+    <button class="clip-close mono" popovertarget="work" popovertargetaction="hide" aria-label="Close projects">✕ close</button>
+    <p class="clip-eyebrow">The Evening Post · Astoria, N.Y.</p>
+    <h2 class="clip-title" id="work-title">Selected projects</h2>
+    <article data-slug="relay" data-banner="NOW SHIPPING — RELAY">
+      <h3>Relay</h3><p class="clip-role">Insurance operations · Talky AI</p>
+      <p>Getting a quote can mean typing the same details into several carrier portals. I build agents that read the paperwork, fill in those screens and pause when the facts disagree. You make the call before anything goes out.</p>
+      <a href="relay.html">Try a sample submission →</a>
+    </article>
+    <article data-slug="talky" data-banner="TALKY — THE AI FRONT DESK">
+      <h3>Talky Voice AI</h3><p class="clip-role">Voice agents · Talky AI</p>
+      <p>When everyone at the front desk is helping a patient, who picks up the phone? Our voice agents answer calls for medical and veterinary practices. I work on keeping the conversation fast and getting tricky calls to the right person.</p>
+      <a href="https://gettalky.ai/voice-agents">Explore Talky Voice ↗</a>
+    </article>
+    <article data-slug="momentum" data-banner="RESEARCH — MOMENTUM SURFACE">
+      <h3>Momentum Surface</h3><p class="clip-role">Independent research · Quantitative finance</p>
+      <p>Two assets can finish the month up 5% and take very different routes there. I use path signatures to describe the journey, then test whether the signal holds up after trading costs and execution delays.</p>
+      <a href="mailto:jordan@gettalky.ai?subject=Momentum%20Surface">Ask about the research →</a>
+    </article>
+    <article data-slug="tracker" data-banner="TRACKER — WHAT IS MY AGENT DOING?">
+      <h3>Tracker</h3><p class="clip-role">Private tool · Developer experience</p>
+      <p>Switch between a few terminals running coding agents and it’s easy to lose the thread. Tracker pins a one-line summary of the current task above the scrolling output, so I can see where to jump back in.</p>
+      <a href="mailto:jordan@gettalky.ai?subject=Tracker">Ask me about Tracker →</a>
+    </article>
+    <article data-slug="ax" data-banner="ON THE PHONE — AX">
+      <h3>AX</h3><p class="clip-role">Open source · On-device voice</p>
+      <p>Press the iPhone Action Button, say what you need and let a local model call a Shortcut or set a reminder. Qwen3 runs through MLX and Kokoro speaks the answer, all on the phone.</p>
+      <a href="https://github.com/jvroth18/ax-ios">Explore AX on GitHub ↗</a>
+    </article>
+    <article data-slug="footprint" data-banner="ON THE DISK — AGENT-FOOTPRINT">
+      <h3>agent-footprint</h3><p class="clip-role">Open source · Developer tools</p>
+      <p>Where did the disk space go? This local dashboard traces the worktrees, caches, scratch folders and processes left behind by AI coding agents. On my Mac it turned up 73 GB and 202 worktrees.</p>
+      <a href="https://github.com/jvroth18/agent-footprint">Explore agent-footprint on GitHub ↗</a>
+    </article>
+    <div class="work-foot mono"><a href="https://github.com/jvroth18">GitHub ↗</a><a href="https://www.linkedin.com/in/jordan-rothstein-862296161/">LinkedIn ↗</a><a href="mailto:jordan@gettalky.ai">Email →</a></div>
+  </main>
 
   <!-- ===== the skyline: content as geography ===== -->
   <div class="skyline" id="skyline" role="group" aria-label="Astoria rooftops — the site's navigation">
@@ -86,7 +133,7 @@
       <!-- near layer: the acting buildings -->
       <g id="cam-near"><g class="near">
         <!-- b1: Relay billboard -->
-        <g class="spot" data-open="project-0" tabindex="0" role="button" aria-label="Relay — agentic computer use">
+        <g class="spot" data-open="project-0" tabindex="0" role="button" aria-label="Relay — insurance agents">
           <rect class="bldg" x="30" y="215" width="190" height="165"/>
           <rect class="bldg" x="192" y="198" width="16" height="17"/>
           <g class="win" data-b="1"></g>
@@ -98,7 +145,7 @@
             <circle class="lamp" cx="125" cy="118" r="4"/>
             <circle class="lamp" cx="174" cy="122" r="4"/>
             <text class="board-label" x="125" y="156">RELAY</text>
-            <text class="board-sub" x="125" y="174">agentic computer use</text>
+            <text class="board-sub" x="125" y="174">insurance workflows</text>
           </g>
         </g>
 
@@ -155,7 +202,7 @@
         </g>
 
         <!-- b5: tracker billboard -->
-        <g class="spot" data-open="project-3" tabindex="0" role="button" aria-label="tracker — open-source CLI">
+        <g class="spot" data-open="project-3" tabindex="0" role="button" aria-label="Tracker — private developer tool">
           <rect class="bldg" x="1030" y="225" width="170" height="155"/>
           <g class="win" data-b="5"></g>
           <g class="bb">
@@ -166,7 +213,7 @@
             <circle class="lamp" cx="1115" cy="128" r="4"/>
             <circle class="lamp" cx="1160" cy="132" r="4"/>
             <text class="board-label" x="1115" y="166">TRACKER</text>
-            <text class="board-sub" x="1115" y="184">open source</text>
+            <text class="board-sub" x="1115" y="184">coding agents</text>
           </g>
         </g>
 
@@ -486,9 +533,12 @@
   <div id="hud" class="mono" hidden></div>
 
   <footer class="colophon mono">
-    <span id="sb-wx">…</span>&nbsp;·&nbsp;<span id="sb-clock"></span>&nbsp;·&nbsp;©&nbsp;<span id="year"></span>&nbsp;jordan rothstein
+    <span><span id="sb-clock"></span> ET · <span id="sb-wx">Astoria</span></span>
+    <span class="street-note">Select a rooftop to explore</span>
+    <button id="contributions" data-open="activity">GitHub activity ↗</button>
   </footer>
 
+  <script src="analytics.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

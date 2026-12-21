@@ -2,11 +2,15 @@
    THE EVENING POST — one living front page over Astoria.
    Content lives on the rooftops; the biplane is the paper's
    delivery mechanism, towing headlines. The real sky sets the
-   edition. All editable content in the DATA section.
+   edition. Project copy lives in the HTML directory.
    ============================================================ */
 
 /* ---------------- DATA — edit me ---------------- */
 
+const preferences = {
+  getItem(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  setItem(key, value) { try { localStorage.setItem(key, value); } catch { /* storage disabled */ } },
+};
 const SOCIALS = {
   email:    "mailto:jordan@gettalky.ai",
   github:   "https://github.com/jvroth18",
@@ -15,74 +19,13 @@ const SOCIALS = {
   talky:    "https://www.gettalky.ai",
 };
 
-const PROJECTS = [
-  {
-    dates: "2024 — PRESENT", title: "Relay", role: "Co-Founder & CTO · Talky AI",
-    desc: "An agentic computer-use platform deployed in live insurance agencies — automating quoting, submissions, renewals, and intake across browser and desktop systems, with a secure runtime spanning browser automation, desktop control, document-processing workers, and human approval for high-risk actions.",
-    link: SOCIALS.talky,
-    banner: "NOW SHIPPING — RELAY",
-    spec: [
-      ["agents", "quoting · submissions · renewals · intake"],
-      ["runtime", "browser + desktop control, doc workers"],
-      ["safety", "human approval on high-risk actions"],
-    ],
-  },
-  {
-    dates: "2024 — PRESENT", title: "Talky Voice AI", role: "Co-Founder & CTO",
-    desc: "Production voice AI running the front desk for healthcare and veterinary practices — tens of thousands of calls across dozens of locations, on HIPAA-compliant GCP infrastructure tuned for reliability, latency, and inference cost.",
-    link: SOCIALS.talky,
-    banner: "TALKY — THE AI FRONT DESK",
-    spec: [
-      ["scale", "tens of thousands of calls handled"],
-      ["stack", "HIPAA-compliant GCP · voice pipeline"],
-      ["tuned", "reliability · latency · inference cost"],
-    ],
-  },
-  {
-    dates: "2026", title: "Momentum Surface", role: "Independent Research",
-    desc: "Quant research translating arXiv path-signature work into deterministic momentum features — point-in-time moving-average tensors, temporal z-score surfaces, and walk-forward evaluation with lagged execution and cost stress, on vectorized NumPy kernels.",
-    link: SOCIALS.github,
-    banner: "FRESH RESEARCH — MOMENTUM SURFACE",
-    spec: [
-      ["features", "order-2 signatures · z-score surfaces"],
-      ["engine", "vectorized + chunked NumPy kernels"],
-      ["eval", "walk-forward · lagged exec · cost stress"],
-    ],
-  },
-  {
-    dates: "OPEN SOURCE", title: "tracker", role: "Creator",
-    desc: "A lightweight CLI wrapper that pins a rolling task-theme summary bar to the top of your terminal while running any agentic CLI tool — so you always know what your agent is actually doing.",
-    link: "https://github.com/jvroth18/tracker",
-    banner: "FREE TO A GOOD HOME — TRACKER",
-    spec: [
-      ["what", "pinned rolling summary bar"],
-      ["wraps", "any agentic CLI tool"],
-      ["install", "github.com/jvroth18/tracker"],
-    ],
-  },
-  {
-    dates: "2026", title: "AX", role: "Independent Build · on-device AI",
-    desc: "A voice agent that lives entirely on the iPhone — press the Action Button, talk to Qwen3 running locally through MLX, and watch it call tools: reminders, calendar, calls, music, timers, your Shortcuts. It talks back in a Kokoro neural voice (also on-device), holds multi-turn conversations by voice or keyboard, ships a measured catalog of community models with an ablation lab — and wears a faithful Windows-95 desktop for a face. No cloud, no API keys — the phone does the thinking.",
-    link: "https://github.com/jvroth18/ax-ios",
-    banner: "NEW ON THE BLOCK — AX",
-    spec: [
-      ["runtime", "Qwen3 via MLX · fully on-device"],
-      ["speaks", "Kokoro-82M voice · multi-turn chat"],
-      ["measured", "45.6 tok/s · 1.8 GB peak · iPhone 17"],
-    ],
-  },
-  {
-    dates: "OPEN SOURCE", title: "agent-footprint", role: "Creator",
-    desc: "A zero-dependency CLI that shows what AI coding agents are doing to your machine — the git worktrees they forgot, per-session scratch dirs, multi-gigabyte model caches, and processes that never exited — rendered as a self-contained local dashboard, with a deliberately conservative cleaner for the safe leftovers. Its first scan of my own Mac found 73 GB.",
-    link: "https://github.com/jvroth18/agent-footprint",
-    banner: "HOT OFF THE PRESS — AGENT-FOOTPRINT",
-    spec: [
-      ["finds", "orphaned worktrees · caches · scratch"],
-      ["field test", "73 GB · 202 worktrees on my own mac"],
-      ["install", "github.com/jvroth18/agent-footprint"],
-    ],
-  },
-];
+// The project directory is also the source for the rooftop clippings.
+const PROJECTS = Array.from(document.querySelectorAll("#work article"), (entry) => ({
+  ...entry.dataset, title: entry.querySelector("h3").textContent,
+  role: entry.querySelector(".clip-role").textContent,
+  description: entry.querySelector("p:last-of-type").textContent,
+  link: entry.querySelector("a"),
+}));
 
 /* Long-form dispatches. `url` is the canonical LinkedIn post, or a
    relative path for essays printed here on the site itself;
@@ -103,7 +46,7 @@ const ACTIVITY = {"login":"jvroth18","start":"2026-01-01","updated":"2026-12-20"
 /* the biplane's rotation of headlines; billboard clicks jump the queue */
 const BANNER_ROTATION = [
   { text: "HEY, I'M JORDAN", open: "contact" },
-  { text: `PRESSES RUNNING — ${ACTIVITY.counts.reduce((s, n) => s + n, 0).toLocaleString()} COMMITS YTD`, open: "activity" },
+  { text: `PRESSES RUNNING — ${ACTIVITY.counts.reduce((s, n) => s + n, 0).toLocaleString()} CONTRIBUTIONS YTD`, open: "activity" },
   // the newest dispatch always headlines: its `banner` field, or its title
   ...(POSTS.length
     ? [{ text: POSTS[0].banner || `NEW DISPATCH — ${POSTS[0].title.toUpperCase()}`, open: "writing" }]
@@ -147,12 +90,11 @@ function clipHtml(kind) {
     const i = +kind.split("-")[1];
     const p = PROJECTS[i];
     return `
-      <p class="clip-eyebrow">things i’ve built · <span style="white-space:nowrap">№ ${i + 1} of ${PROJECTS.length} · ${p.dates}</span></p>
+      <p class="clip-eyebrow">Selected projects · № ${i + 1} of ${PROJECTS.length}</p>
       <h2 class="clip-title" id="clip-title">${p.title}</h2>
       <p class="clip-role">${p.role}</p>
-      <p class="clip-desc">${p.desc}</p>
-      <dl class="spec">${p.spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-      <a class="btn-solid" href="${p.link}" target="_blank" rel="noopener">view ↗</a>`;
+      <p class="clip-desc">${p.description}</p>
+      <a class="btn-solid" href="${p.link.getAttribute("href")}"${ext(p.link.getAttribute("href"))}>${p.link.textContent}</a>`;
   }
   if (kind === "writing") {
     const items = POSTS.length
@@ -167,8 +109,8 @@ function clipHtml(kind) {
            <a href="${SOCIALS.linkedin}" target="_blank" rel="noopener">follow on LinkedIn</a> to catch it.</li>`;
     return `
       <p class="clip-eyebrow">dispatches · from the water tower</p>
-      <h2 class="clip-title" id="clip-title">Long-form, where you already read</h2>
-      <p class="clip-desc">Essays on agents, operations, and building things that hold up — published on LinkedIn, syndicated to X.</p>
+      <h2 class="clip-title" id="clip-title">Dispatches</h2>
+      <p class="clip-desc">Essays on building with AI. Read the text or listen to the narrated edition.</p>
       <ol class="log-list">${items}</ol>
       <div class="subscribe-row"><a class="btn-solid" href="${SOCIALS.linkedin}" target="_blank" rel="noopener">follow on linkedin ↗</a></div>`;
   }
@@ -200,10 +142,10 @@ function clipHtml(kind) {
     return `
       <p class="clip-eyebrow">the composing room · development activity</p>
       <h2 class="clip-title" id="clip-title">Set in type, daily</h2>
-      <p class="clip-desc">Every square is a day of ${new Date().getFullYear()}; the darker the ink,
-        the heavier the print run. Live from GitHub, year to date.</p>
+      <p class="clip-desc">Every square is a day of ${ACTIVITY.start.slice(0, 4)}; the darker the ink,
+        the heavier the print run. Updated daily from GitHub.</p>
       <dl class="spec">
-        <div><dt>commits</dt><dd>${total.toLocaleString()} contributions ytd</dd></div>
+        <div><dt>year</dt><dd>${total.toLocaleString()} contributions ytd</dd></div>
         <div><dt>cadence</dt><dd>${active} of ${c.length} days active (${Math.round((active / c.length) * 100)}%)</dd></div>
         <div><dt>streak</dt><dd>${best} consecutive days, longest</dd></div>
         <div><dt>peak</dt><dd>${peak} contributions in one day</dd></div>
@@ -236,23 +178,45 @@ function clipHtml(kind) {
   return "";
 }
 
-function openClip(kind) {
+const directory = document.getElementById("work");
+directory.addEventListener("toggle", () => {
+  if (directory.hidePopover && directory.matches(":popover-open")) {
+    closeClip(false);
+    directory.scrollTop = 0;
+    window.track?.("projects");
+  }
+});
+let previousFocus;
+function openClip(kind, source = "index") {
+  if (directory.hidePopover && directory.matches(":popover-open")) directory.hidePopover();
+  if (clipLayer.hidden) previousFocus = document.activeElement;
   clipBody.innerHTML = clipHtml(kind);
   clipLayer.hidden = false;
-  // the car drives over to whatever you're reading, however you got there
+  clipLayer.firstElementChild.scrollTop = 0;
+  document.getElementById("clip-close").focus({preventScroll:true});
+  const project = PROJECTS[Number(kind.split("-")[1])];
+  window.track?.(source + "-" + (project?.slug || kind));
   const stopIdx = CAR_STOPS.findIndex((s) => s.open === kind);
   if (stopIdx >= 0) { car.touched = true; if (stopIdx !== car.idx) driveTo(stopIdx, false); }
-  // the plane advertises what you're reading on its next pass
-  if (kind.startsWith("project-")) queueBanner(PROJECTS[+kind.split("-")[1]].banner, kind);
+  if (project) queueBanner(project.banner, kind);
   else if (kind === "writing") queueBanner("READ THE DISPATCHES", kind);
 }
-
-function closeClip() { clipLayer.hidden = true; }
-document.getElementById("clip-close").addEventListener("click", closeClip);
+function closeClip(restore = true) {
+  if (clipLayer.hidden) return;
+  clipLayer.hidden = true;
+  if (restore) previousFocus?.focus({preventScroll:true});
+}
+document.getElementById("clip-close").addEventListener("click", () => closeClip());
+document.querySelectorAll("header [data-open],footer [data-open]").forEach((control) => {
+  control.addEventListener("click", (event) => {
+    event.preventDefault();
+    openClip(control.dataset.open, "nav");
+  });
+});
 
 /* rooftop targets */
 document.querySelectorAll(".spot").forEach((g) => {
-  const open = () => openClip(g.dataset.open);
+  const open = () => openClip(g.dataset.open, "rooftop");
   g.addEventListener("click", open);
   g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
 });
@@ -260,19 +224,16 @@ document.querySelectorAll(".spot").forEach((g) => {
 /* ---------------- Command palette (the index) ---------------- */
 
 const COMMANDS = [
-  { id: "relay", glyph: "§", label: "Relay", desc: "agentic computer use for insurance", kw: "project work", run: () => openClip("project-0") },
-  { id: "talky", glyph: "§", label: "Talky Voice AI", desc: "the AI front desk", kw: "project voice", run: () => openClip("project-1") },
-  { id: "momentum", glyph: "§", label: "Momentum Surface", desc: "path-signature quant research", kw: "project quant", run: () => openClip("project-2") },
-  { id: "tracker", glyph: "§", label: "tracker", desc: "open-source CLI", kw: "project oss", run: () => openClip("project-3") },
-  { id: "ax", glyph: "§", label: "AX", desc: "on-device voice agent for iPhone", kw: "project phone voice local mlx qwen", run: () => openClip("project-4") },
+  { id: "demo", glyph: "▶", label: "Try Relay", desc: "review a sample insurance submission", kw: "agent demo", run: () => location.assign("relay.html") },
+  ...PROJECTS.map((p, i) => ({ id: p.slug, glyph: "§", label: p.title, desc: p.role, kw: "project work " + p.role, run: () => openClip("project-" + i) })),
   { id: "drive", glyph: "»", label: "Drive the Street", desc: "the car chases your cursor — tap it to cruise", kw: "car navigate street", run: () => driveCar(1) },
   { id: "writing", glyph: "✎", label: "Dispatches", desc: "essays from the water tower", kw: "blog essays writing", run: () => openClip("writing") },
   { id: "contact", glyph: "@", label: "The Post", desc: "write to the editor", kw: "email correspondence", run: () => openClip("contact") },
-  { id: "activity", glyph: "▦", label: "The Composing Room", desc: "YTD commit activity, live from GitHub", kw: "commits contributions development github activity", run: () => openClip("activity") },
+  { id: "activity", glyph: "▦", label: "The Composing Room", desc: "GitHub contributions this year", kw: "commits contributions development github activity", run: () => openClip("activity") },
   { id: "fly", glyph: "✈", label: "Fly the Biplane", desc: "arrows steer · ↑↓ throttle · esc lands", kw: "plane game", run: () => takeControls() },
   { id: "weather", glyph: "☁", label: "Sky Report", desc: "live from astoria, n.y.", kw: "moon sun forecast", run: () => weatherReport() },
-  { id: "github", glyph: "↗", label: "GitHub", desc: "github.com/jvroth18", kw: "code", run: () => window.open(SOCIALS.github, "_blank", "noopener") },
-  { id: "linkedin", glyph: "↗", label: "LinkedIn", desc: "/in/jordan-rothstein", kw: "profile", run: () => window.open(SOCIALS.linkedin, "_blank", "noopener") },
+  { id: "github", glyph: "↗", label: "GitHub", desc: "github.com/jvroth18", kw: "code", run: () => { window.track?.("out-github"); window.open(SOCIALS.github, "_blank", "noopener"); } },
+  { id: "linkedin", glyph: "↗", label: "LinkedIn", desc: "/in/jordan-rothstein", kw: "profile", run: () => { window.track?.("out-linkedin"); window.open(SOCIALS.linkedin, "_blank", "noopener"); } },
 ];
 
 const palLayer = document.getElementById("palette-layer");
@@ -307,13 +268,15 @@ function palRender() {
   palList.querySelector(".palette-item.active")?.scrollIntoView({ block: "nearest" });
 }
 
+let paletteTrigger;
 function palShow(seed = "") {
+  paletteTrigger = document.activeElement;
   palOpen = true; palLayer.hidden = false;
   palInput.value = seed; palIndex = 0;
   palRender(); palInput.focus();
   palInput.setSelectionRange(seed.length, seed.length);
 }
-function palHide() { palOpen = false; palLayer.hidden = true; palInput.value = ""; palInput.blur(); }
+function palHide() { palOpen = false; palLayer.hidden = true; palInput.value = ""; paletteTrigger?.focus({preventScroll:true}); }
 function palRun() { const c = palMatches[palIndex]; if (!c) return; palHide(); c.run(); }
 
 document.getElementById("palette-form").addEventListener("submit", (e) => { e.preventDefault(); palRun(); });
@@ -328,8 +291,10 @@ palList.addEventListener("mousemove", (e) => {
 /* ---------------- Global keys ---------------- */
 
 document.addEventListener("keydown", (e) => {
+  if (directory.hidePopover && directory.matches(":popover-open")) return;
   if (palOpen) {
     if (e.key === "Escape") { e.preventDefault(); palHide(); }
+    else if (e.key === "Tab") { e.preventDefault(); palInput.focus(); }
     else if (e.key === "ArrowDown") { e.preventDefault(); palIndex = Math.min(palIndex + 1, palMatches.length - 1); palRender(); }
     else if (e.key === "ArrowUp") { e.preventDefault(); palIndex = Math.max(palIndex - 1, 0); palRender(); }
     return;
@@ -345,7 +310,7 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.key === "Escape") { closeClip(); return; }
   if (e.key === "Enter" && document.activeElement === document.body) {
-    e.preventDefault(); openClip(CAR_STOPS[car.idx].open);
+    e.preventDefault(); openClip(CAR_STOPS[car.idx].open, "car");
     return;
   }
   if (e.key.length === 1 && !/\s/.test(e.key)) palShow(e.key);
@@ -391,7 +356,7 @@ const ROPE_SEGS = 9, ROPE_SP = 7, TAIL = 30;
 const bannerQueue = [];
 /* the rotation continues across visits, so each page load leads with a
    different headline instead of always starting from the top */
-let rotationIdx = (+localStorage.getItem("bannerIdx") || 0) % BANNER_ROTATION.length;
+let rotationIdx = Math.abs(parseInt(preferences.getItem("bannerIdx"), 10) || 0) % BANNER_ROTATION.length;
 
 function queueBanner(text, open) {
   bannerQueue.push({ text, open });
@@ -401,7 +366,7 @@ function nextBanner() {
   if (bannerQueue.length) return bannerQueue.shift();
   const b = BANNER_ROTATION[rotationIdx % BANNER_ROTATION.length];
   rotationIdx++;
-  localStorage.setItem("bannerIdx", rotationIdx % BANNER_ROTATION.length);
+  preferences.setItem("bannerIdx", rotationIdx % BANNER_ROTATION.length);
   return b;
 }
 
@@ -448,6 +413,7 @@ function beginFlight(mode) {
 
 function startFlyby() {
   if (flight.active || prefersReduced() || document.hidden) return;
+  if (flybyLane().top < document.querySelector(".masthead").getBoundingClientRect().bottom + 12) return;
   beginFlight("auto");
 }
 
@@ -664,10 +630,11 @@ function stepFlight() {
 /* clicking the banner opens what it advertises */
 document.addEventListener("click", (e) => {
   const f = flight;
+  if (e.target.closest("a, button, .spot, .clipping, .palette-layer, #work")) return;
   if (!f.active || !f.bannerBox || !f.bannerOpen) return;
   const b = f.bannerBox;
   if (e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h) {
-    openClip(f.bannerOpen);
+    openClip(f.bannerOpen, "banner");
   }
 });
 
@@ -952,28 +919,27 @@ async function fetchWeather() {
   try {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${WX.lat}&longitude=${WX.lon}` +
       "&current=temperature_2m,weather_code,cloud_cover&daily=sunrise,sunset" +
-      "&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=1";
+      "&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=1&timeformat=unixtime";
     const j = await (await fetch(u)).json();
     WX.code = j.current.weather_code;
     WX.cover = j.current.cloud_cover;
     WX.temp = Math.round(j.current.temperature_2m);
-    WX.sunrise = new Date(j.daily.sunrise[0]);
-    WX.sunset = new Date(j.daily.sunset[0]);
+    WX.sunrise = new Date(j.daily.sunrise[0] * 1000);
+    WX.sunset = new Date(j.daily.sunset[0] * 1000);
     WX.desc = WMO[WX.code] ?? "—";
     document.getElementById("sb-wx").textContent = `${WX.temp}°F ${WX.desc}`;
-    document.getElementById("mast-wx").textContent = `${WX.temp}°F · ${WX.desc}`;
   } catch {
-    document.getElementById("sb-wx").textContent = "astoria, ny";
-    document.getElementById("mast-wx").textContent = "astoria, n.y.";
+    document.getElementById("sb-wx").textContent = "Astoria, NY";
   }
   WX.ready = true;
   buildSkyBits();
   setEdition();
+  if (prefersReduced()) drawWx();
 }
 
 function weatherReport() {
   if (!WX.ready || WX.temp == null) { toast("the sky desk is warming up — try again in a moment.", "sky report"); return; }
-  const fmt = (d) => d ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—";
+  const fmt = (d) => d ? d.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }) : "—";
   const now = new Date();
   const p = moonPhase(now);
   const { rise, set } = moonRiseSet(now);
@@ -1074,7 +1040,7 @@ function lightWindows(edition) {
 
 const SKY_DAY = { top: [116, 172, 228], bot: [196, 222, 244], a: 0.5 };
 const SKY_DUSK = { top: [234, 138, 82], bot: [248, 198, 148], a: 0.55 };
-const SKY_NIGHT = { top: [20, 26, 56], bot: [44, 52, 86], a: 0.62 };
+const SKY_NIGHT = { top: [10, 22, 48], bot: [80, 101, 143], a: 1 };
 
 function sunTimes(now) {
   const sr = WX.sunrise ? WX.sunrise.getTime() : new Date(now).setHours(6, 15, 0, 0);
@@ -1173,7 +1139,8 @@ function moonScreenPos(pos) {
   const az = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pos.azimuth)); // east..west
   const x = innerWidth * (0.5 + 0.44 * (az / (Math.PI / 2)));
   const y = horizon - Math.sin(Math.max(0, pos.altitude)) * innerHeight * 0.5;
-  return { x, y: Math.max(50, y) };
+  // Keep the moon below the masthead on phones.
+  return { x, y: Math.max(innerWidth <= 760 ? innerHeight * .42 : 50, y) };
 }
 
 function drawMoon(x, y, r, p, night) {
@@ -1241,7 +1208,7 @@ function drawWx() {
   const st = skyState(now);
   const g = wctx.createLinearGradient(0, 0, 0, innerHeight * 0.85);
   g.addColorStop(0, `rgba(${st.top.map(Math.round).join(",")},${st.a})`);
-  g.addColorStop(1, `rgba(${st.bot.map(Math.round).join(",")},${st.a * 0.4})`);
+  g.addColorStop(1, `rgba(${st.bot.map(Math.round).join(",")},${st.a * (st === SKY_NIGHT ? 0.86 : 0.4)})`);
   wctx.fillStyle = g;
   wctx.fillRect(0, 0, innerWidth, innerHeight);
 
@@ -1282,7 +1249,7 @@ function drawWx() {
   WX.clouds.forEach((c) => {
     c.x += c.v;
     if (c.x - 180 * c.s > innerWidth) c.x = -180 * c.s;
-    wctx.fillStyle = `rgba(${cCol}, .4)`;
+    wctx.fillStyle = `rgba(${cCol}, ${night ? .18 : .4})`;
     for (let i = 0; i < 5; i++) {
       const ox = (i - 2) * 36 * c.s, oy = Math.sin(i * 2.1) * 10 * c.s;
       wctx.beginPath();
@@ -1341,7 +1308,7 @@ buildSkyBits();
 setEdition();
 fetchWeather();
 setInterval(fetchWeather, 15 * 60 * 1000);
-window.addEventListener("resize", () => { sizeWx(); buildSkyBits(); });
+window.addEventListener("resize", () => { sizeWx(); buildSkyBits(); if (prefersReduced()) drawWx(); });
 if (prefersReduced()) drawWx(); else wxLoop();
 
 /* on phones the street is swipeable — start it framing the car, and
@@ -1472,8 +1439,8 @@ function driveTo(idx, closeFirst) {
     car.driving = false; car.raf = 0;
     car.el.classList.remove("driving");
     placeCar(); followCar();
-    if (closeFirst && !localStorage.getItem("carHint")) {
-      localStorage.setItem("carHint", "1");
+    if (closeFirst && !preferences.getItem("carHint")) {
+      preferences.setItem("carHint", "1");
       toast("parked. click the rooftop — or press ↵ — to step inside.", "the street", "car");
     }
   };
@@ -1809,26 +1776,22 @@ setInterval(() => {
 
 /* first visit only: one roll down the block and back, so the hint
    line's "drive the street" is a demonstration, not a claim */
-if (!prefersReduced() && !localStorage.getItem("carSeen")) {
-  localStorage.setItem("carSeen", "1");
+if (!prefersReduced() && !preferences.getItem("carSeen")) {
+  preferences.setItem("carSeen", "1");
   setTimeout(() => { if (!car.touched && !car.driving) driveTo(car.idx + 1, false); }, 1800);
   setTimeout(() => { if (!car.touched) driveTo(2, false); }, 3200);
 }
 
 const hintLine = document.getElementById("hint-line");
 hintLine.addEventListener("click", () => palShow());
-hintLine.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); palShow(); }
-});
 
-const sbClock = document.getElementById("sb-clock");
+const zone = "America/New_York";
 function tickClock() {
-  sbClock.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const now = new Date();
+  document.getElementById("sb-clock").textContent = now.toLocaleTimeString("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" });
+  document.getElementById("folio-date").textContent = now.toLocaleDateString("en-US", {
+    timeZone: zone, weekday: "short", month: "short", day: "numeric", year: "numeric",
+  });
 }
 tickClock();
 setInterval(tickClock, 15000);
-
-document.getElementById("year").textContent = new Date().getFullYear();
-document.getElementById("folio-date").textContent = new Date().toLocaleDateString([], {
-  weekday: "long", month: "long", day: "numeric", year: "numeric",
-});
